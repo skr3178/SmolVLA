@@ -49,6 +49,57 @@ Decoder only transformer (DoT): 14M parameters (2M without visual backbone), onl
 SmolVLA: 450 Million Params, 100 million Params for the action expert
 Pi_O  3.3 Billion params- VLA --> VLM + flow matching
 ACT: 80 million params: CVAE (conditional variational autoencoder)
+SmoLM2: a state-of-the-art “small” (1.7 billion parameter)
+language model (LM)
+
+![smol_ecosys.png](smol_ecosys.png)
+
+![smolVLM2.png](smolVLM2.png)
+### This model uses as backbone vlm_model_name: str = "HuggingFaceTB/SmolVLM2-500M-Video-Instruct"
+
+### What is the difference between smolVLA, smolVLM and smolLM2?
+
+
+
+| Model       | Core Capability            | Best Use Case                               |
+| ----------- | -------------------------- | ------------------------------------------- |
+| **SmolLM2** | Text-only (language model) | Text generation, reasoning, code/math tasks |
+| **SmolVLM** | Vision + language          | Image/video understanding & text generation |
+| **SmolVLA** | Vision + language + action | Robotics control with vision and language   |
+
+
+SmolVLM : (Original Base model)
+![smolVLM.png](smolVLM.png)
+
+Images are split into subimages (image-splitting), frames are sampled from videos, and then encoded into visual features. These features are first rearranged via a pixel-shuffle operation, then mapped into the LLM input space as visual tokens using an MLP projection. Visual tokens are then concatenated/interleaved with text embeddings (orange/red). This combined sequence is passed to the LLM for text output.
+
+
+- image
+
+SigLIP tokenizer: Smaller language models (135M) benefit less from larger vision encoders (SigLIP-SO-400M, 428M) compared to SigLIP-B/16 (93M), while larger language models gain more from powerful encoders.
+
+- text
+
+- tokenizer:
+Custom tokenizer trained on the SmolLM-Corpus with a vocabulary size of 49,152 tokens.
+
+Adopt a self-attention architecture in which visual tokens from the vision encoder are concatenated with textual tokens and jointly processed by a language model. This design requires significantly more context than the 2k-token.
+
+Additional references: 
+
+- Training code: https://github.com/huggingface/smollm/tree/main/vision/smolvlm2
+
+- Column/article explaination: https://pyimagesearch.com/2025/06/23/smolvlm-to-smolvlm2-compact-models-for-multi-image-vqa/
+
+- To-Do:
+
+In huggingface repo, there is info on the different datasets that were curated and used for training the model and the classifier. Review math, text and vision/image datasets. 
+
+url : `https://github.com/huggingface/smollm/tree/main/vision`
+
+- Evaluate the safetensors model provided. 
+- Evaluate the attn mechanism used. 
+
 
 Model:
 1. Pretrained VLM tuned for perception - converted to features : SmolVLM-2 used.
@@ -101,3 +152,20 @@ Action_expert chunk size: 50 actions
 Ablation study
 
 Architecture of the model
+Reviewing the architecture of model:
+
+### SmolVLA
+
+Note the use of near non english words and special character "G" prior to each word. 
+![vocab_json.png](vocab_json.png)
+Vocab_size : 49151
+
+More details on the Model can be seen here in the config.json file:
+https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct/blob/main/config.json
+
+ModelSafetensors shows the:
+https://huggingface.co/HuggingFaceTB/SmolVLM2-500M-Video-Instruct/blob/main/model.safetensors
+
+
+![model_safetensors.png](model_safetensors.png)
+
